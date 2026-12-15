@@ -18,8 +18,8 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
-          server-dir: /htdocs/
-          dry-run: true
+          server-dir: /htdocs/deploy-test/
+          dry-run: false
           exclude: |
             **/.git*
             **/.git*/**
