@@ -19,6 +19,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
           server-dir: /htdocs/
+          dry-run: true
           exclude: |
             **/.git*
             **/.git*/**
