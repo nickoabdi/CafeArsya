@@ -25,6 +25,7 @@ jobs:
             **/.git*/**
             .github/**
             application/config/database.php
+            application/config/config.php
             application/logs/**
             application/cache/**
             uploads/**
