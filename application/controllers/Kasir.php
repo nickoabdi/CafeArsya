@@ -8,7 +8,7 @@ class Kasir extends CI_Controller {
     if (!$this->session->userdata('logged_in')) {
       redirect('auth');
     }
-    if (!in_array($this->session->userdata('role'), ['admin', 'kasir'])) {
+    if (!in_array($this->session->userdata('role'), ['kasir'])) {
       redirect('dashboard');
     }
   }
@@ -38,6 +38,14 @@ class Kasir extends CI_Controller {
     $items = json_decode($this->input->post('items'), TRUE);
     $nama  = trim($this->input->post('nama', TRUE));
     $meja  = trim($this->input->post('meja', TRUE));
+
+    $tipe  = $this->input->post('jenis_pesanan');
+    if (!in_array($tipe, ['dine_in', 'take_away'], TRUE)) {
+      return $this->_json(['ok' => FALSE, 'pesan' => 'Pilih Dine In atau Take Away']);
+    }
+    if ($tipe === 'take_away') {
+      $meja = '';
+    }
 
     if ($nama == '') {
       return $this->_json(['ok' => FALSE, 'pesan' => 'Nama pelanggan wajib diisi']);
@@ -81,6 +89,7 @@ class Kasir extends CI_Controller {
       $this->db->where('id', $id)->update('pesanan', [
         'nama_pelanggan' => $nama,
         'meja'           => $meja,
+        'jenis_pesanan'  => $tipe,
         'total'          => $total,
         'status'         => 'baru'
       ]);
@@ -93,6 +102,7 @@ class Kasir extends CI_Controller {
         'kode'           => $kode,
         'nama_pelanggan' => $nama,
         'meja'           => $meja,
+        'jenis_pesanan'  => $tipe,
         'total'          => $total,
         'kasir_id'       => $this->session->userdata('id')
       ]);

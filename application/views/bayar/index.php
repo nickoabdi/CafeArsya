@@ -35,9 +35,6 @@
       <button class="chip-metode" type="button" data-metode="qris">
         <i class="fa-solid fa-qrcode"></i> QRIS
       </button>
-      <button class="chip-metode" type="button" data-metode="transfer">
-        <i class="fa-solid fa-building-columns"></i> Transfer
-      </button>
     </div>
 
     <!-- Input Uang Tunai & Quick Chips -->
@@ -270,7 +267,7 @@
           <div class="kartu-head">
             <div>
               <div class="customer-name">${esc(p.nama_pelanggan || 'Pelanggan')}</div>
-              <div class="order-id">${p.meja ? 'Meja ' + esc(p.meja) + ' &middot; ' : ''}#${esc(p.kode)} &middot; ${esc(p.dibuat.substr(11, 5))} WIB</div>
+              <div class="order-id"><b>${p.jenis_pesanan === 'take_away' ? 'Take Away' : 'Dine In'}</b> &middot; ${p.meja ? 'Meja ' + esc(p.meja) + ' &middot; ' : ''}#${esc(p.kode)} &middot; ${esc(p.dibuat.substr(11, 5))} WIB</div>
             </div>
             <span class="badge b-belum">Belum Bayar</span>
           </div>

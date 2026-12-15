@@ -8,7 +8,7 @@ class Riwayat extends CI_Controller {
     if (!$this->session->userdata('logged_in')) {
       redirect('auth');
     }
-    if (!in_array($this->session->userdata('role'), ['admin', 'kasir'])) {
+    if (!in_array($this->session->userdata('role'), ['kasir'])) {
       redirect('dashboard');
     }
   }
@@ -23,7 +23,7 @@ class Riwayat extends CI_Controller {
     $sampai = (string) $this->input->get('sampai');
     $status = (string) $this->input->get('status');
 
-    $this->db->select("p.id, p.kode, p.nama_pelanggan, p.meja, p.total, p.metode, p.status_bayar, p.dibuat,
+    $this->db->select("p.id, p.kode, p.nama_pelanggan, p.meja, p.jenis_pesanan, p.total, p.metode, p.status_bayar, p.dibuat,
       (SELECT GROUP_CONCAT(CONCAT(d.qty, 'x ', d.nama) SEPARATOR ', ')
          FROM pesanan_detail d WHERE d.pesanan_id = p.id) AS isi", FALSE)
              ->from('pesanan p');

@@ -8,7 +8,7 @@ class Bayar extends CI_Controller {
     if (!$this->session->userdata('logged_in')) {
       redirect('auth');
     }
-    if (!in_array($this->session->userdata('role'), ['admin', 'kasir'])) {
+    if (!in_array($this->session->userdata('role'), ['kasir'])) {
       redirect('dashboard');
     }
   }
@@ -18,7 +18,7 @@ class Bayar extends CI_Controller {
   }
 
   public function daftar() {
-    $pesanan = $this->db->select('id, kode, nama_pelanggan, meja, total, status, dibuat')
+    $pesanan = $this->db->select('id, kode, nama_pelanggan, meja, jenis_pesanan, total, status, dibuat')
                         ->where('status_bayar', 'belum')
                         ->order_by('id', 'ASC')
                         ->get('pesanan')->result();
@@ -38,11 +38,12 @@ class Bayar extends CI_Controller {
     if (!$p) {
       return $this->_json(['ok' => FALSE, 'pesan' => 'Pesanan tidak ditemukan atau sudah dibayar']);
     }
-    if (!in_array($metode, ['tunai', 'qris', 'transfer'])) {
+    // Metode yang diizinkan: tunai dan qris saja
+    if (!in_array($metode, ['tunai', 'qris'], TRUE)) {
       return $this->_json(['ok' => FALSE, 'pesan' => 'Metode pembayaran tidak valid']);
     }
-    if ($metode != 'tunai') {
-      $uang = $p->total;
+    if ($metode !== 'tunai') {
+      $uang = (int) $p->total;
     }
     if ($uang < $p->total) {
       return $this->_json(['ok' => FALSE, 'pesan' => 'Uang yang diterima kurang']);
@@ -57,6 +58,7 @@ class Bayar extends CI_Controller {
     ]);
     $this->_json(['ok' => TRUE, 'kembali' => $uang - $p->total]);
   }
+
   public function batal() {
     $id = (int) $this->input->post('id');
     $this->db->where(['id' => $id, 'status_bayar' => 'belum'])

@@ -1,5 +1,20 @@
 <?php $this->load->view('layout/header', ['judul' => 'Daftar Menu', 'aktif' => 'menu']); ?>
 
+<style>
+  #isi-menu .mcard[hidden] { display: none !important; }
+
+  /* tombol Stok dan Edit sejajar, Hapus di baris bawah */
+  #isi-menu .aksi2 { flex-wrap: wrap; }
+  #isi-menu .aksi2 .btn {
+    flex: 1 1 0 !important;
+    min-width: 0;
+    justify-content: center;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  #isi-menu .aksi2 .btn-danger { flex-basis: 100% !important; }
+</style>
+
 <div class="judul-baris">
   <div>
     <h1 class="jdl">Manajemen Menu Resto</h1>
@@ -21,19 +36,21 @@
 <div class="filter-wrapper" style="margin-bottom: 22px;">
   <div class="search-box">
     <i class="fa-solid fa-magnifying-glass"></i>
-    <input type="text" id="cari" placeholder="Cari nama menu atau kategori...">
+    <input type="text" id="cari-menu" placeholder="Cari nama menu..." autocomplete="off">
   </div>
   <div class="filter-chips">
-    <button class="chip on" type="button" data-jenis="">Semua Menu</button>
-    <button class="chip" type="button" data-jenis="makanan">Makanan</button>
-    <button class="chip" type="button" data-jenis="minuman">Minuman</button>
+    <button class="chip on" type="button" data-filter="">Semua Menu</button>
+    <button class="chip" type="button" data-filter="makanan">Makanan</button>
+    <button class="chip" type="button" data-filter="minuman">Minuman</button>
   </div>
 </div>
 
-<div class="gmenu" id="isi">
+<div class="gmenu" id="isi-menu">
   <?php foreach ($menu as $m): ?>
-  <div class="mcard" data-nama="<?= strtolower(htmlspecialchars($m->nama)); ?>" data-jenis="<?= strtolower($m->jenis); ?>">
-    
+  <div class="mcard"
+       data-nama="<?= strtolower(htmlspecialchars($m->nama)); ?>"
+       data-jenis="<?= strtolower(trim($m->jenis)); ?>">
+
     <!-- Status Badge -->
     <span class="badge <?= $m->aktif ? 'b-aktif' : 'b-habis'; ?>" style="position:absolute; top:12px; right:12px; z-index:2; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
       <?= $m->aktif ? 'Tersedia' : 'Habis'; ?>
@@ -51,12 +68,15 @@
     <!-- Card Body -->
     <div class="bd">
       <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">
-        <?= ucfirst($m->jenis); ?> &bull; <?= htmlspecialchars($m->kategori); ?>
+        <?= ucfirst($m->jenis); ?>
       </div>
       <div class="n" style="font-size:15px; margin-bottom:6px;"><?= htmlspecialchars($m->nama); ?></div>
       <div class="h" style="font-size:16px; margin-bottom:14px;">Rp <?= number_format($m->harga, 0, ',', '.'); ?></div>
-      
+
       <div class="aksi2" style="display:flex; gap:8px; border-top:1px dashed var(--border-subtle); padding-top:12px; margin-top:auto;">
+        <a class="btn btn-secondary btn-sm" href="<?= site_url('menu/stok/' . $m->id); ?>" title="Ubah status Tersedia / Habis" style="flex:1;">
+          <i class="fa-solid fa-boxes-stacked"></i> Stok
+        </a>
         <a class="btn btn-secondary btn-sm" href="<?= site_url('menu/edit/' . $m->id); ?>" style="flex:1;">
           <i class="fa-solid fa-pen"></i> Edit
         </a>
@@ -76,33 +96,53 @@
 </div>
 
 <script>
-  const cari = document.getElementById('cari');
-  const kosongBox = document.getElementById('kosong-cari');
-  let jenis = '';
+(function () {
+  var filterJenis = '';
 
   function saring() {
-    const kata = cari.value.toLowerCase();
-    let ditemukan = 0;
+    var input = document.getElementById('cari-menu');
+    var kata = input ? input.value.toLowerCase().trim() : '';
+    var kartu = document.querySelectorAll('#isi-menu .mcard');
+    var ditemukan = 0;
 
-    document.querySelectorAll('#isi .mcard').forEach(c => {
-      const ok = c.dataset.nama.includes(kata) && (jenis === '' || c.dataset.jenis === jenis);
-      c.style.display = ok ? 'flex' : 'none';
-      if (ok) ditemukan++;
-    });
+    for (var i = 0; i < kartu.length; i++) {
+      var c = kartu[i];
+      var nama = c.getAttribute('data-nama') || '';
+      var jenis = c.getAttribute('data-jenis') || '';
 
-    if (kosongBox) {
-      kosongBox.style.display = ditemukan === 0 ? 'block' : 'none';
+      var cocokKata = kata === '' || nama.indexOf(kata) !== -1 || jenis.indexOf(kata) !== -1;
+      var cocokJenis = filterJenis === '' || jenis === filterJenis;
+      var tampil = cocokKata && cocokJenis;
+
+      c.hidden = !tampil;
+      if (tampil) {
+        c.style.removeProperty('display');
+        ditemukan++;
+      } else {
+        c.style.setProperty('display', 'none', 'important');
+      }
     }
+
+    var kosong = document.getElementById('kosong-cari');
+    if (kosong) kosong.style.display = ditemukan === 0 ? 'block' : 'none';
   }
 
-  cari.addEventListener('input', saring);
+  // ketik di kolom pencarian
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'cari-menu') saring();
+  }, true);
 
-  document.querySelectorAll('[data-jenis]').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('[data-jenis]').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-    jenis = b.dataset.jenis;
+  // klik tombol Semua / Makanan / Minuman
+  document.addEventListener('click', function (e) {
+    var tombol = e.target.closest ? e.target.closest('[data-filter]') : null;
+    if (!tombol) return;
+    var semua = document.querySelectorAll('.filter-chips [data-filter]');
+    for (var i = 0; i < semua.length; i++) semua[i].classList.remove('on');
+    tombol.classList.add('on');
+    filterJenis = tombol.getAttribute('data-filter') || '';
     saring();
-  }));
+  }, true);
+})();
 </script>
 
 <?php $this->load->view('layout/footer'); ?>

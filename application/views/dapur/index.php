@@ -5,10 +5,18 @@
     <h1 class="jdl">Monitor Pesanan Dapur</h1>
     <p class="sub" id="info">Memuat antrean pesanan...</p>
   </div>
-  <button class="chip" id="suara" type="button" style="display:inline-flex; align-items:center; gap:8px;">
-    <i class="fa-solid fa-volume-xmark" id="suara-icon"></i>
-    <span id="suara-teks">Notifikasi Suara: Mati</span>
-  </button>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <?php if ($this->session->userdata('role') === 'dapur'): ?>
+    <button class="chip" id="hapus-semua" type="button" style="display:inline-flex; align-items:center; gap:8px;">
+      <i class="fa-solid fa-trash-can"></i>
+      <span>Bersihkan Pesanan Selesai</span>
+    </button>
+    <?php endif; ?>
+    <button class="chip" id="suara" type="button" style="display:inline-flex; align-items:center; gap:8px;">
+      <i class="fa-solid fa-volume-xmark" id="suara-icon"></i>
+      <span id="suara-teks">Notifikasi Suara: Mati</span>
+    </button>
+  </div>
 </div>
 
 <!-- 1. SUMMARY STAT BOXES -->
@@ -35,7 +43,7 @@
 
   <div class="box-ringkasan box-selesai">
     <div>
-      <span class="label">Selesai (Sesi Ini)</span>
+      <span class="label">Selesai (Belum Dibersihkan)</span>
       <b class="jumlah" id="cnt-selesai">0</b>
     </div>
     <div class="icon">
@@ -48,6 +56,9 @@
 <div class="gdapur" id="grid"></div>
 
 <style>
+  .label-tipe { text-align: center; font-weight: 800; font-size: 14px; padding: 8px; border-radius: var(--radius-sm); margin-bottom: 12px; color: #fff; }
+  .label-tipe.dine_in { background: #1d4ed8; }
+  .label-tipe.take_away { background: #c2410c; }
   .gdapur {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -70,6 +81,17 @@
   }
   .kartu-dapur.diproses {
     border-top-color: var(--warning);
+  }
+  .kartu-dapur.selesai {
+    border-top-color: var(--success);
+    background: #f4faf5;
+  }
+  .info-selesai {
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--success);
+    padding: 8px 0;
   }
   .kartu-dapur:hover {
     box-shadow: var(--shadow-hover);
@@ -150,15 +172,27 @@
   .btn-dapur-action.diproses:hover {
     background: #166534;
   }
+  .btn-dapur-action.selesai {
+    background: #ffffff;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    margin-top: 6px;
+  }
+  .btn-dapur-action.selesai:hover {
+    background: var(--danger);
+    color: #ffffff;
+  }
 </style>
 
 <script>
   const URL_DAFTAR = "<?= site_url('dapur/daftar'); ?>";
   const URL_UBAH = "<?= site_url('dapur/ubah'); ?>";
+  const URL_HAPUS = "<?= site_url('dapur/hapus'); ?>";
+  const URL_HAPUS_SEMUA = "<?= site_url('dapur/hapus_semua'); ?>";
+  const BISA_UBAH = <?= $this->session->userdata('role') === 'dapur' ? 'true' : 'false'; ?>;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   let suaraOn = false, ctx = null, dikenal = null;
-  let jumlahSelesaiSesi = 0;
 
   function bip() {
     if (!ctx) return;
@@ -198,7 +232,7 @@
   function cekBaru(data) {
     const sekarang = {};
     data.filter(p => p.status === 'baru').forEach(p => {
-      sekarang[p.id + ':' + p.item.map(i => i.qty + i.nama).join('|')] = true;
+      sekarang[p.id + ':' + p.jenis_pesanan + p.item.map(i => i.qty + i.nama).join('|')] = true;
     });
     if (dikenal !== null && suaraOn && Object.keys(sekarang).some(k => !(k in dikenal))) bip();
     dikenal = sekarang;
@@ -207,18 +241,24 @@
   function render(data) {
     const baru = data.filter(p => p.status === 'baru').length;
     const proses = data.filter(p => p.status === 'diproses').length;
+    const selesai = data.filter(p => p.status === 'selesai').length;
 
     document.getElementById('cnt-baru').textContent = baru;
     document.getElementById('cnt-proses').textContent = proses;
-    document.getElementById('cnt-selesai').textContent = jumlahSelesaiSesi;
+    document.getElementById('cnt-selesai').textContent = selesai;
 
     document.title = (baru ? '(' + baru + ') ' : '') + 'Monitor Dapur - Cafe Arsa';
     document.getElementById('info').innerHTML =
-      `<b>${data.length} pesanan aktif</b> (${baru} menunggu, ${proses} sedang dibuat) &middot; <small style="color:var(--text-light)">Update tiap 5 dtk</small>`;
+      `<b>${baru + proses} pesanan aktif</b> (${baru} menunggu, ${proses} sedang dibuat, ${selesai} selesai) &middot; <small style="color:var(--text-light)">Update tiap 5 dtk</small>`;
 
     document.getElementById('grid').innerHTML = data.length ? data.map(p => `
       <div class="kartu-dapur ${p.status}">
         <div>
+          <div class="label-tipe ${p.jenis_pesanan}">
+            ${p.jenis_pesanan === 'take_away'
+              ? '<i class="fa-solid fa-bag-shopping"></i> TAKE AWAY'
+              : '<i class="fa-solid fa-utensils"></i> DINE IN'}
+          </div>
           <div class="dapur-head">
             <div>
               <div class="dapur-customer">${esc(p.nama_pelanggan || 'Pelanggan')}</div>
@@ -226,8 +266,8 @@
                 ${p.meja ? '<b>Meja ' + esc(p.meja) + '</b> &middot; ' : ''}#${esc(p.kode)} &middot; ${esc(p.dibuat.substr(11, 5))} WIB
               </div>
             </div>
-            <span class="badge ${p.status === 'baru' ? 'b-belum' : 'b-baru'}">
-              ${p.status === 'baru' ? 'Baru' : 'Diproses'}
+            <span class="badge ${p.status === 'baru' ? 'b-belum' : (p.status === 'diproses' ? 'b-baru' : 'b-selesai')}">
+              ${p.status === 'baru' ? 'Baru' : (p.status === 'diproses' ? 'Diproses' : 'Selesai')}
             </span>
           </div>
           
@@ -242,11 +282,17 @@
         </div>
 
         <div>
-          <button class="btn-dapur-action ${p.status}" data-id="${p.id}" data-ke="${p.status === 'baru' ? 'diproses' : 'selesai'}">
-            ${p.status === 'baru' 
-              ? '<i class="fa-solid fa-fire-burner"></i> Mulai Proses Masak' 
-              : '<i class="fa-solid fa-circle-check"></i> Tandai Selesai'}
-          </button>
+          ${p.status === 'selesai' ? `
+            <div class="info-selesai"><i class="fa-solid fa-circle-check"></i> Masakan sudah selesai dibuat</div>
+            ${BISA_UBAH ? `<button class="btn-dapur-action selesai" data-aksi="hapus" data-id="${p.id}">
+              <i class="fa-solid fa-trash-can"></i> Hapus dari Layar
+            </button>` : ''}
+          ` : (BISA_UBAH ? `
+            <button class="btn-dapur-action ${p.status}" data-aksi="ubah" data-id="${p.id}" data-ke="${p.status === 'baru' ? 'diproses' : 'selesai'}">
+              ${p.status === 'baru' 
+                ? '<i class="fa-solid fa-fire-burner"></i> Mulai Proses Masak' 
+                : '<i class="fa-solid fa-circle-check"></i> Tandai Selesai'}
+            </button>` : '')}
         </div>
       </div>`).join('') : '<div class="kosong-box" style="grid-column:1/-1"><i class="fa-solid fa-mug-hot" style="font-size:36px; color:var(--coffee-300); display:block; margin-bottom:12px;"></i>Tidak ada pesanan aktif di dapur saat ini.</div>';
   }
@@ -261,24 +307,33 @@
     }
   }
 
-  document.getElementById('grid').addEventListener('click', async e => {
+  async function kirim(url, data) {
+    const f = new FormData();
+    Object.keys(data).forEach(k => f.append(k, data[k]));
+    await fetch(url, { method: 'POST', body: f });
+    muat();
+  }
+
+  document.getElementById('grid').addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || !BISA_UBAH) return;
     b.disabled = true;
 
-    const keStatus = b.dataset.ke;
-    const f = new FormData();
-    f.append('id', b.dataset.id);
-    f.append('status', keStatus);
-
-    await fetch(URL_UBAH, { method: 'POST', body: f });
-
-    if (keStatus === 'selesai') {
-      jumlahSelesaiSesi++;
+    if (b.dataset.aksi === 'hapus') {
+      kirim(URL_HAPUS, { id: b.dataset.id });
+    } else {
+      kirim(URL_UBAH, { id: b.dataset.id, status: b.dataset.ke });
     }
-
-    muat();
   });
+
+  const btnHapusSemua = document.getElementById('hapus-semua');
+  if (btnHapusSemua) {
+    btnHapusSemua.addEventListener('click', () => {
+      if (confirm('Bersihkan semua pesanan yang sudah selesai dari layar?')) {
+        kirim(URL_HAPUS_SEMUA, {});
+      }
+    });
+  }
 
   muat();
   setInterval(muat, 5000);

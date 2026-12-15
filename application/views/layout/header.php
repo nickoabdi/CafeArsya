@@ -2,14 +2,14 @@
 $role = $this->session->userdata('role');
 $nama = (string) $this->session->userdata('nama');
 $sidebar = [
-  ['beranda', 'Dashboard',         ['admin', 'kasir'],         'fa-solid fa-chart-pie'],
-  ['kasir',   'Buat Pesanan',      ['admin', 'kasir'],         'fa-solid fa-cart-plus'],
-  ['bayar',   'Bayar Pesanan',     ['admin', 'kasir'],         'fa-solid fa-cash-register'],
-  ['riwayat', 'Riwayat Transaksi', ['admin', 'kasir'],         'fa-solid fa-clock-rotate-left'],
-  ['menu',    'Kelola Menu',       ['admin', 'kasir'],         'fa-solid fa-utensils'],
-  ['dapur',   'Monitor Dapur',     ['admin', 'kasir', 'dapur'],'fa-solid fa-fire-burner'],
+  ['beranda', 'Dashboard',         ['admin'],                          'fa-solid fa-chart-pie'],
+  ['kasir',   'Buat Pesanan',      ['kasir'],                          'fa-solid fa-cart-plus'],
+  ['bayar',   'Bayar Pesanan',     ['kasir'],                          'fa-solid fa-cash-register'],
+  ['riwayat', 'Riwayat Transaksi', ['kasir'],                          'fa-solid fa-clock-rotate-left'],
+  ['menu',    'Kelola Menu',       ['admin', 'dapur'],                 'fa-solid fa-utensils'],
+  ['dapur',   'Monitor Dapur',     ['dapur','kasir'],              'fa-solid fa-fire-burner'],
   ['akun',    'Kelola Users',      ['admin'],                  'fa-solid fa-users-gear'],
-  ['laporan', 'Laporan Penjualan', ['admin', 'kasir'],         'fa-solid fa-file-invoice-dollar'],
+  ['laporan', 'Laporan Penjualan', ['admin'],         'fa-solid fa-file-invoice-dollar'],
 ];
 $css_ver = file_exists(FCPATH . 'assets/css/app.css') ? filemtime(FCPATH . 'assets/css/app.css') : time();
 ?>
@@ -18,7 +18,7 @@ $css_ver = file_exists(FCPATH . 'assets/css/app.css') ? filemtime(FCPATH . 'asse
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?= htmlspecialchars($judul ?? 'Cafe Arsa'); ?> - Cafe Arsa POS</title>
+  <title><?= htmlspecialchars($judul ?? 'Cafe Arsya'); ?> - Cafe Arsya POS</title>
   
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -197,7 +197,7 @@ $css_ver = file_exists(FCPATH . 'assets/css/app.css') ? filemtime(FCPATH . 'asse
         <i class="fa-solid fa-mug-hot"></i>
       </div>
       <div class="brand-text">
-        <h2>CAFE ARSA</h2>
+        <h2>CAFE ARSYA</h2>
         <span>Coffee &amp; Resto</span>
       </div>
     </div>
@@ -239,7 +239,7 @@ $css_ver = file_exists(FCPATH . 'assets/css/app.css') ? filemtime(FCPATH . 'asse
         </button>
         <div class="topbar-title">
           <h1 class="page-jdl"><?= htmlspecialchars($judul ?? 'Dashboard'); ?></h1>
-          <p class="page-sub">Sistem Manajemen &amp; Kasir Cafe Arsa</p>
+          <p class="page-sub">Sistem Manajemen &amp; Kasir Cafe Arsya</p>
         </div>
       </div>
 

@@ -69,9 +69,9 @@
     <i class="fa-solid fa-users" style="color: var(--coffee-500);"></i>
     <span>Daftar Staf &amp; Pengguna Aktif</span>
   </div>
-  
+
   <div class="tabel-wrapper">
-    <table style="min-width: 860px;">
+    <table style="min-width: 900px;">
       <thead>
         <tr>
           <th style="width: 40px;" class="c">No</th>
@@ -86,35 +86,38 @@
         <?php foreach ($users as $n => $u): ?>
         <tr>
           <td class="c" style="color:var(--text-light); font-weight:700;"><?= $n + 1; ?></td>
-          
-          <!-- UBAH NAMA -->
+
+          <!-- UBAH NAMA (form ini juga dipakai kolom username di sebelahnya) -->
           <td>
-            <?= form_open('akun/nama', ['style' => 'display:flex; align-items:center; gap:6px;']); ?>
+            <?= form_open('akun/ubah', ['id' => 'f' . $u->id]); ?>
               <input type="hidden" name="id" value="<?= $u->id; ?>">
               <input type="text" name="nama" value="<?= htmlspecialchars($u->nama); ?>" style="width: 150px; padding: 6px 10px; font-size: 13px;" required>
-              <button class="btn btn-secondary btn-sm" type="submit" title="Simpan perubahan nama">
-                <i class="fa-solid fa-check"></i>
-              </button>
             <?= form_close(); ?>
           </td>
 
+          <!-- UBAH USERNAME + tombol simpan untuk nama dan username -->
           <td>
-            <b style="color:var(--text-title);"><?= htmlspecialchars($u->username); ?></b>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="text" name="username" form="f<?= $u->id; ?>" value="<?= htmlspecialchars($u->username); ?>" maxlength="50" style="width: 130px; padding: 6px 10px; font-size: 13px;" required>
+              <button class="btn btn-secondary btn-sm" type="submit" form="f<?= $u->id; ?>" title="Simpan perubahan nama dan username">
+                <i class="fa-solid fa-check"></i>
+              </button>
+            </div>
           </td>
-          
+
           <td>
             <span class="badge-role">
               <i class="fa-solid fa-user-tag" style="margin-right:4px;"></i>
               <?= ucfirst($u->role); ?>
             </span>
           </td>
-          
+
           <td class="c">
             <span class="badge <?= $u->aktif ? 'b-aktif' : 'b-nonaktif'; ?>">
               <?= $u->aktif ? 'Aktif' : 'Nonaktif'; ?>
             </span>
           </td>
-          
+
           <td>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <!-- GANTI PASSWORD -->

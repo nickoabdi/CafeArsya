@@ -39,34 +39,4 @@ class Auth extends CI_Controller {
     $this->session->sess_destroy();
     redirect('auth');
   }
-
-  // Sementara saja. HAPUS setelah dipakai.
-  public function buat_admin() {
-    $this->db->insert('users', [
-      'nama'     => 'Owner',
-      'username' => 'admin',
-      'password' => password_hash('admin123', PASSWORD_DEFAULT),
-      'role'     => 'admin'
-    ]);
-    echo 'Akun admin dibuat';
-  }
-
-  // Sementara saja. HAPUS setelah dipakai.
-  public function buat_akun() {
-    $this->db->insert_batch('users', [
-      [
-        'nama'     => 'Kasir 1',
-        'username' => 'kasir',
-        'password' => password_hash('kasir123', PASSWORD_DEFAULT),
-        'role'     => 'kasir'
-      ],
-      [
-        'nama'     => 'Dapur 1',
-        'username' => 'dapur',
-        'password' => password_hash('dapur123', PASSWORD_DEFAULT),
-        'role'     => 'dapur'
-      ]
-    ]);
-    echo 'Akun kasir dan dapur dibuat';
-  }
 }
