@@ -156,7 +156,7 @@
           </td>
           <td>
             <b style="color:var(--text-title);">${esc(r.nama_pelanggan || 'Pelanggan')}</b>
-            <small style="color:var(--coffee-600); font-weight:600;">${r.meja ? 'Meja ' + esc(r.meja) + ' &middot; ' : ''}#${esc(r.kode)}</small>
+            <small style="color:var(--coffee-600); font-weight:600;">${r.jenis_pesanan === 'take_away' ? 'Take Away' : 'Dine In'} &middot; ${r.meja ? 'Meja ' + esc(r.meja) + ' &middot; ' : ''}#${esc(r.kode)}</small>
           </td>
           <td>
             <span style="color: var(--text-main); font-weight: 500; font-size:12.5px;">${esc(r.isi || '-')}</span>

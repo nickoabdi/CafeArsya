@@ -7,10 +7,11 @@ class Dashboard extends CI_Controller {
       redirect('auth');
     }
 
-    if ($this->session->userdata('role') == 'dapur') {
-      redirect('dapur');
-    } else {
-      redirect('beranda');
+    switch ($this->session->userdata('role')) {
+      case 'admin': redirect('beranda'); break;   // Melihat Dashboard
+      case 'kasir': redirect('kasir');   break;   // Mencatat Pesanan
+      case 'dapur': redirect('menu');    break;   // Mengelola Menu / Memperbarui Stok
+      default:      redirect('auth');
     }
   }
 }

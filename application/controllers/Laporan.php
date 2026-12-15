@@ -8,7 +8,7 @@ class Laporan extends CI_Controller {
     if (!$this->session->userdata('logged_in')) {
       redirect('auth');
     }
-    if (!in_array($this->session->userdata('role'), ['admin', 'kasir'])) {
+    if (!in_array($this->session->userdata('role'), ['admin'])) {
       redirect('dashboard');
     }
   }
@@ -93,7 +93,7 @@ class Laporan extends CI_Controller {
     header('Content-Disposition: attachment; filename="laporan-' . $periode . '-' . $awal . '.csv"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['Kode', 'Waktu Bayar', 'Nama Pelanggan', 'Meja', 'Metode', 'Total', 'Dibayar', 'Kembali', 'Pesanan'], ';');
+    fputcsv($out, ['Kode', 'Waktu Bayar', 'Nama Pelanggan', 'Meja', 'Jenis Pesanan', 'Metode', 'Total', 'Dibayar', 'Kembali', 'Pesanan'], ';');
 
     foreach ($pesanan as $p) {
       $item = $this->db->get_where('pesanan_detail', ['pesanan_id' => $p->id])->result();
@@ -101,6 +101,7 @@ class Laporan extends CI_Controller {
       foreach ($item as $i) { $teks[] = $i->qty . 'x ' . $i->nama; }
       fputcsv($out, [
         $p->kode, $p->dibayar_pada, $this->_aman($p->nama_pelanggan), $this->_aman($p->meja),
+        $p->jenis_pesanan == 'take_away' ? 'Take Away' : 'Dine In',
         $p->metode, $p->total, $p->bayar, $p->kembali, $this->_aman(implode(', ', $teks))
       ], ';');
     }

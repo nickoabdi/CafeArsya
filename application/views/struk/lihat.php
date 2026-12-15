@@ -8,7 +8,7 @@ $rp = function ($n) { return 'Rp ' . number_format($n, 0, ',', '.'); };
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Struk #<?= htmlspecialchars($p->kode); ?> - Cafe Arsa</title>
+  <title>Struk #<?= htmlspecialchars($p->kode); ?> - Cafe Arsya</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -161,7 +161,7 @@ $rp = function ($n) { return 'Rp ' . number_format($n, 0, ',', '.'); };
 
   <div class="struk-card">
     <div class="struk-header">
-      <div class="struk-brand">CAFE ARSA</div>
+      <div class="struk-brand">CAFE ARSYA</div>
       <div class="struk-sub">Artisan Coffee &amp; Eatery</div>
       <div class="struk-sub">Jl. Sukasenang No. 42 &bull; 0812-3456-7890</div>
     </div>
@@ -179,6 +179,10 @@ $rp = function ($n) { return 'Rp ' . number_format($n, 0, ',', '.'); };
     <div class="baris">
       <span>Pelanggan</span>
       <span><?= htmlspecialchars($p->nama_pelanggan ?: 'Umum'); ?></span>
+    </div>
+    <div class="baris">
+      <span>Jenis</span>
+      <b><?= $p->jenis_pesanan == 'take_away' ? 'TAKE AWAY' : 'DINE IN'; ?></b>
     </div>
     <?php if ($p->meja): ?>
       <div class="baris">
@@ -230,7 +234,7 @@ $rp = function ($n) { return 'Rp ' . number_format($n, 0, ',', '.'); };
       <hr class="dashed">
       <div class="footer-msg">
         <b>TERIMA KASIH ATAS KUNJUNGAN ANDA!</b><br>
-        Selamat menikmati hidangan spesial Cafe Arsa.
+        Selamat menikmati hidangan spesial Cafe Arsya.
       </div>
     <?php else: ?>
       <hr class="dashed">

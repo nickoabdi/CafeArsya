@@ -8,7 +8,7 @@ class Beranda extends CI_Controller {
     if (!$this->session->userdata('logged_in')) {
       redirect('auth');
     }
-    if (!in_array($this->session->userdata('role'), ['admin', 'kasir'])) {
+    if (!in_array($this->session->userdata('role'), ['admin'])) {
       redirect('dashboard');
     }
   }

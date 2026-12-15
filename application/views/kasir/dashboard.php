@@ -33,6 +33,12 @@
       <span>Detail Pesanan</span>
     </div>
     
+    <label style="margin-top:0;">Jenis Pesanan <span style="color:var(--danger)">*</span></label>
+    <div class="pilih-tipe">
+      <button type="button" data-tipe="dine_in"><i class="fa-solid fa-utensils"></i> Dine In<small>Makan di tempat</small></button>
+      <button type="button" data-tipe="take_away"><i class="fa-solid fa-bag-shopping"></i> Take Away<small>Dibungkus</small></button>
+    </div>
+
     <div class="dua-in">
       <div>
         <label style="margin-top:0;">Nama Pelanggan <span style="color:var(--danger)">*</span></label>
@@ -73,6 +79,11 @@
 </div>
 
 <style>
+  .pilih-tipe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .pilih-tipe button { padding: 10px; cursor: pointer; font-weight: 700; color: var(--text-title); background: var(--bg-card-subtle); border: 2px solid var(--border-subtle); border-radius: var(--radius-sm); }
+  .pilih-tipe button small { display: block; font-weight: 500; opacity: .75; }
+  .pilih-tipe button.on { background: var(--coffee-700); border-color: var(--coffee-700); color: #fff; }
+  .pilih-tipe button.on small { color: #fff; }
   /* Search input padding & icon alignment */
   .search-box {
     position: relative;
@@ -174,6 +185,7 @@
   const URL_BAYAR = "<?= site_url('bayar'); ?>";
   const cart = {};
   let jenis = '';
+  let tipe = '';
 
   const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -218,7 +230,7 @@
   function hitung() {
     const t = total();
     document.getElementById('total').textContent = rp(t);
-    document.getElementById('kirim').disabled = !(t > 0 && document.getElementById('nama').value.trim() !== '');
+    document.getElementById('kirim').disabled = !(t > 0 && tipe !== '' && document.getElementById('nama').value.trim() !== '');
   }
 
   document.getElementById('grid').addEventListener('click', e => {
@@ -248,6 +260,16 @@
     tampilMenu();
   }));
 
+  function pilihTipe(v) {
+    tipe = v;
+    document.querySelectorAll('[data-tipe]').forEach(x => x.classList.toggle('on', x.dataset.tipe === v));
+    const meja = document.getElementById('meja');
+    meja.disabled = v === 'take_away';
+    if (meja.disabled) meja.value = '';
+    hitung();
+  }
+  document.querySelectorAll('[data-tipe]').forEach(b => b.addEventListener('click', () => pilihTipe(b.dataset.tipe)));
+
   document.getElementById('cari').addEventListener('input', tampilMenu);
   document.getElementById('nama').addEventListener('input', hitung);
 
@@ -258,6 +280,7 @@
     f.append('items', JSON.stringify(Object.values(cart)));
     f.append('nama', document.getElementById('nama').value);
     f.append('meja', document.getElementById('meja').value);
+    f.append('jenis_pesanan', tipe);
     if (EDIT) f.append('id', EDIT.id);
     try {
       const r = await (await fetch(URL_SIMPAN, { method: 'POST', body: f })).json();
@@ -267,6 +290,7 @@
         Object.keys(cart).forEach(k => delete cart[k]);
         document.getElementById('nama').value = '';
         document.getElementById('meja').value = '';
+        pilihTipe('');
         tampilKeranjang();
       } else {
         alert(r.pesan);
@@ -281,6 +305,7 @@
   if (EDIT) {
     document.getElementById('nama').value = EDIT.nama_pelanggan || '';
     document.getElementById('meja').value = EDIT.meja || '';
+    pilihTipe(EDIT.jenis_pesanan);
     const hilang = [];
     EDIT.item.forEach(d => {
       const m = MENU.find(x => x.id == d.menu_id);

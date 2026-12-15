@@ -88,8 +88,8 @@
         <i class="fa-solid fa-list-check" style="color: var(--gold-500);"></i>
         <span>Transaksi Terbaru</span>
       </div>
-      <a href="<?= site_url('riwayat'); ?>" style="font-size: 12px; color: var(--coffee-500); font-weight: 700;">
-        Lihat Semua &rarr;
+      <a href="<?= site_url('laporan'); ?>" style="font-size: 12px; color: var(--coffee-500); font-weight: 700;">
+        Lihat Laporan &rarr;
       </a>
     </div>
 

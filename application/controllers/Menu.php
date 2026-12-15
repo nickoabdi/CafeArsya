@@ -1,4 +1,4 @@
-Tambah <?php
+<?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Menu extends CI_Controller {
@@ -9,20 +9,19 @@ class Menu extends CI_Controller {
     if (!$this->session->userdata('logged_in')) {
       redirect('auth');
     }
-    if (!in_array($this->session->userdata('role'), ['admin', 'kasir'])) {
+    if (!in_array($this->session->userdata('role'), ['admin', 'dapur'])) {
       redirect('dashboard');
     }
   }
 
   public function index() {
-    $this->db->order_by('jenis, kategori, nama');
+    $this->db->order_by('jenis, nama');
     $data['menu'] = $this->db->get('menu')->result();
     $this->load->view('menu/index', $data);
   }
 
   public function tambah() {
     $data['m'] = NULL;
-    $data['kategori'] = $this->_daftar_kategori();
     $this->load->view('menu/form', $data);
   }
 
@@ -31,7 +30,6 @@ class Menu extends CI_Controller {
     if (!$data['m']) {
       show_404();
     }
-    $data['kategori'] = $this->_daftar_kategori();
     $this->load->view('menu/form', $data);
   }
 
@@ -46,11 +44,10 @@ class Menu extends CI_Controller {
     }
 
     $data = [
-      'nama'     => $nama,
-      'jenis'    => $this->input->post('jenis') == 'minuman' ? 'minuman' : 'makanan',
-      'kategori' => trim($this->input->post('kategori', TRUE)),
-      'harga'    => $harga,
-      'aktif'    => $this->input->post('aktif') ? 1 : 0
+      'nama'  => $nama,
+      'jenis' => $this->input->post('jenis') == 'minuman' ? 'minuman' : 'makanan',
+      'harga' => $harga,
+      'aktif' => $this->input->post('aktif') ? 1 : 0
     ];
 
     // foto (tidak wajib)
@@ -84,16 +81,22 @@ class Menu extends CI_Controller {
     redirect('menu');
   }
 
+  // Memperbarui Stok: tandai menu Tersedia / Habis
+  public function stok($id) {
+    $m = $this->db->get_where('menu', ['id' => (int) $id])->row();
+    if (!$m) {
+      show_404();
+    }
+    $this->db->where('id', $m->id)->update('menu', ['aktif' => $m->aktif ? 0 : 1]);
+    $this->session->set_flashdata('sukses', 'Stok "' . $m->nama . '" diperbarui: ' . ($m->aktif ? 'Habis' : 'Tersedia'));
+    redirect('menu');
+  }
+
   public function hapus($id) {
     $m = $this->db->get_where('menu', ['id' => $id])->row();
     if ($m && $m->foto) @unlink('./uploads/menu/' . $m->foto);
     $this->db->delete('menu', ['id' => $id]);
     $this->session->set_flashdata('sukses', 'Menu berhasil dihapus');
     redirect('menu');
-  }
-
-  private function _daftar_kategori() {
-    $this->db->distinct()->select('kategori')->order_by('kategori');
-    return $this->db->get('menu')->result();
   }
 }

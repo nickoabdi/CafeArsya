@@ -27,24 +27,12 @@
       <input type="text" name="nama" value="<?= $edit ? htmlspecialchars($m->nama) : ''; ?>" placeholder="Contoh: Kopi Susu Gula Aren" required autofocus>
     </div>
 
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;">
-      <div>
-        <label style="margin-top:0;">Jenis Menu <span style="color:var(--danger)">*</span></label>
-        <select name="jenis" required>
-          <option value="makanan" <?= ($edit && $m->jenis == 'makanan') ? 'selected' : ''; ?>>Makanan</option>
-          <option value="minuman" <?= ($edit && $m->jenis == 'minuman') ? 'selected' : ''; ?>>Minuman</option>
-        </select>
-      </div>
-
-      <div>
-        <label style="margin-top:0;">Kategori <span style="color:var(--danger)">*</span></label>
-        <input type="text" name="kategori" list="daftar-kategori" value="<?= $edit ? htmlspecialchars($m->kategori) : ''; ?>" placeholder="Pilih / ketik baru" required>
-        <datalist id="daftar-kategori">
-          <?php foreach ($kategori as $k): ?>
-            <option value="<?= htmlspecialchars($k->kategori); ?>">
-          <?php endforeach; ?>
-        </datalist>
-      </div>
+    <div style="margin-bottom: 16px;">
+      <label style="margin-top:0;">Jenis Menu <span style="color:var(--danger)">*</span></label>
+      <select name="jenis" required>
+        <option value="makanan" <?= ($edit && $m->jenis == 'makanan') ? 'selected' : ''; ?>>Makanan</option>
+        <option value="minuman" <?= ($edit && $m->jenis == 'minuman') ? 'selected' : ''; ?>>Minuman</option>
+      </select>
     </div>
 
     <div style="margin-bottom: 16px;">
